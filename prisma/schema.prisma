@@ -18,6 +18,8 @@ model Album {
   artista String
   anio Int
   canciones Cancion[] // Un álbum tiene muchas canciones
+  generoId Int
+  genero Genero @relation(fields: [generoId], references: [id],onDelete: Cascade)
 }
 model Cancion {
   id Int @id @default(autoincrement())
@@ -27,4 +29,10 @@ model Cancion {
   
   // Establecemos la relación y definimos el borrado en cascada(onDelete: Cascade)
   album Album @relation(fields: [albumId], references: [id],onDelete: Cascade)
+}
+
+model Genero {
+  id Int @id @default(autoincrement())
+  nombre String
+  album Album[]
 }

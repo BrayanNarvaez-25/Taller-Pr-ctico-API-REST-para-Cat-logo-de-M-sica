@@ -2,11 +2,11 @@ import { type Request, type Response } from "express";
 import prisma from "../database/prisma.js";
 
 export const crearAlbum = async (req: Request, res: Response) => {
-    const { titulo, artista, anio } = req.body;
+    const { titulo, artista, anio,genero } = req.body;
     try {
         const nuevoAlbum = await prisma.album.create({
             data: {
-                titulo, artista, anio
+                titulo, artista, anio, genero
             }
         });
 
@@ -21,6 +21,25 @@ export const obetenerAlbumes = async (req: Request, res: Response) => {
     try {
         const albumes = await prisma.album.findMany();
         res.json(albumes);
+    } catch (error) {
+        res.status(500).json({ error: "Error al objetener albumes" })
+    }
+};
+
+export const obetenerAlbumId = async (req: Request, res: Response) => {
+    const { id } = req.params;
+    try {
+        const albumes = await prisma.album.findMany({
+            where: {id: Number(id)}
+        });
+
+        if(albumes.length > 0){
+            res.json(albumes);
+        }else{
+            res.status(404).json({ error: "No existe el Álbum" })
+        }
+
+        
     } catch (error) {
         res.status(500).json({ error: "Error al objetener albumes" })
     }

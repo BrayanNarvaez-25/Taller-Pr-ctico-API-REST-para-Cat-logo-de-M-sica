@@ -1,16 +1,21 @@
-import { type Request, type Response } from "express";
+import { type Request, type Response, type NextFunction } from "express";
 import prisma from "../database/prisma.js";
 
-export const crearCancion = async (req: Request, res: Response) => {
+export const crearCancion = async (req: Request, res: Response, next: NextFunction) => {
     const { titulo, duracion, albumId } = req.body;
     try {
-        const nuevaCancion = await prisma.cancion.create({
+        
+        if (duracion >= 30 && duracion <= 600) {
+            const nuevaCancion = await prisma.cancion.create({
             data: {
                 titulo, duracion, albumId
             }
         });
-
         res.status(201).json(nuevaCancion)
+        return next();
+        }else{
+            return res.status(400).json({ error: "La duración de la canción debe estar entre 30 a 600 segundos" })
+        }
 
     } catch (error) {
         res.status(500).json({ error: "Error al crear canción" })
